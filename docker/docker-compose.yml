@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../uploads:/app/uploads
+      - ../processed:/app/processed
+      - ../chroma_db:/app/chroma_db
+      - ../models:/app/models
+      - ../local_rag.db:/app/local_rag.db
+    environment:
+      - DEFAULT_OCR_ENGINE=surya
+      - EMBEDDING_DEVICE=cpu
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_MODEL=llama3
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    command: serve
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
